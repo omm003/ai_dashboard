@@ -1,0 +1,228 @@
+<div class="predict-page">
+  <header class="page-header">
+    <h1 class="page-title">ML Predictions</h1>
+    <p class="page-subtitle">Run real-time predictions using trained machine learning models</p>
+  </header>
+
+  <div class="tab-bar">
+    <button class="tab" [class.active]="activeTab === 'churn'" (click)="setTab('churn')">
+      <span class="tab-dot red"></span> Customer Churn
+    </button>
+    <button class="tab" [class.active]="activeTab === 'loan'" (click)="setTab('loan')">
+      <span class="tab-dot blue"></span> Loan Approval
+    </button>
+    <button class="tab" [class.active]="activeTab === 'attrition'" (click)="setTab('attrition')">
+      <span class="tab-dot purple"></span> Employee Attrition
+    </button>
+    <button class="tab" [class.active]="activeTab === 'sales'" (click)="setTab('sales')">
+      <span class="tab-dot green"></span> Sales Forecast
+    </button>
+  </div>
+
+  <div class="predict-layout">
+    <!-- Input Form -->
+    <div class="card form-card">
+
+      <!-- CHURN -->
+      <ng-container *ngIf="activeTab === 'churn'">
+        <div class="form-meta">
+          <span class="badge badge-info">Random Forest</span>
+          <span class="model-desc">Predicts probability of customer cancellation</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tenure (months)</label>
+            <input type="number" [(ngModel)]="churn.tenure" min="0" max="120" />
+          </div>
+          <div class="form-group">
+            <label>Monthly Charges ($)</label>
+            <input type="number" [(ngModel)]="churn.monthly_charges" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Total Charges ($)</label>
+            <input type="number" [(ngModel)]="churn.total_charges" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Number of Products</label>
+            <input type="number" [(ngModel)]="churn.num_products" min="1" max="10" />
+          </div>
+          <div class="form-group">
+            <label>Contract Type</label>
+            <select [(ngModel)]="churn.contract_type">
+              <option *ngFor="let c of contractTypes">{{ c }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Payment Method</label>
+            <select [(ngModel)]="churn.payment_method">
+              <option *ngFor="let p of paymentMethods">{{ p }}</option>
+            </select>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- LOAN -->
+      <ng-container *ngIf="activeTab === 'loan'">
+        <div class="form-meta">
+          <span class="badge badge-info">XGBoost</span>
+          <span class="model-desc">Predicts loan approval based on applicant profile</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Annual Income ($)</label>
+            <input type="number" [(ngModel)]="loan.income" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Loan Amount ($)</label>
+            <input type="number" [(ngModel)]="loan.loan_amount" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Credit Score (300–850)</label>
+            <input type="number" [(ngModel)]="loan.credit_score" min="300" max="850" />
+          </div>
+          <div class="form-group">
+            <label>Employment Years</label>
+            <input type="number" [(ngModel)]="loan.employment_years" min="0" max="50" />
+          </div>
+          <div class="form-group">
+            <label>Debt-to-Income Ratio (0–1)</label>
+            <input type="number" [(ngModel)]="loan.debt_to_income" min="0" max="1" step="0.01" />
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- ATTRITION -->
+      <ng-container *ngIf="activeTab === 'attrition'">
+        <div class="form-meta">
+          <span class="badge badge-info">Neural Network (MLP)</span>
+          <span class="model-desc">Predicts employee attrition risk</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Age</label>
+            <input type="number" [(ngModel)]="attrition.age" min="18" max="70" />
+          </div>
+          <div class="form-group">
+            <label>Job Satisfaction (1–4)</label>
+            <input type="number" [(ngModel)]="attrition.job_satisfaction" min="1" max="4" />
+          </div>
+          <div class="form-group">
+            <label>Years at Company</label>
+            <input type="number" [(ngModel)]="attrition.years_at_company" min="0" max="40" />
+          </div>
+          <div class="form-group">
+            <label>Monthly Income ($)</label>
+            <input type="number" [(ngModel)]="attrition.monthly_income" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Distance from Home (km)</label>
+            <input type="number" [(ngModel)]="attrition.distance_from_home" min="0" max="100" />
+          </div>
+          <div class="form-group overtime-group">
+            <label>Works Overtime</label>
+            <label class="toggle">
+              <input type="checkbox" [(ngModel)]="attrition.overtime" />
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">{{ attrition.overtime ? 'Yes' : 'No' }}</span>
+            </label>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- SALES -->
+      <ng-container *ngIf="activeTab === 'sales'">
+        <div class="form-meta">
+          <span class="badge badge-info">Gradient Boosting</span>
+          <span class="model-desc">Forecasts sales revenue based on market conditions</span>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Advertising Spend ($)</label>
+            <input type="number" [(ngModel)]="sales.advertising_spend" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Product Price ($)</label>
+            <input type="number" [(ngModel)]="sales.price" min="0" />
+          </div>
+          <div class="form-group">
+            <label>Competition Index (0–1)</label>
+            <input type="number" [(ngModel)]="sales.competition_index" min="0" max="1" step="0.01" />
+          </div>
+          <div class="form-group">
+            <label>Season</label>
+            <select [(ngModel)]="sales.season">
+              <option *ngFor="let s of seasons">{{ s }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Region</label>
+            <select [(ngModel)]="sales.region">
+              <option *ngFor="let r of regions">{{ r }}</option>
+            </select>
+          </div>
+        </div>
+      </ng-container>
+
+      <div *ngIf="error" class="error-msg">{{ error }}</div>
+
+      <button class="btn btn-primary run-btn" (click)="predict()" [disabled]="loading">
+        <span *ngIf="loading" class="btn-spinner"></span>
+        {{ loading ? 'Running Model...' : 'Run Prediction' }}
+      </button>
+    </div>
+
+    <!-- Result -->
+    <div class="result-panel" *ngIf="result">
+      <div class="card result-card" [class.risk]="isRisk(result.prediction)" [class.safe]="!isRisk(result.prediction)">
+        <div class="result-header">
+          <div class="result-verdict">{{ result.prediction }}</div>
+          <span class="badge" [ngClass]="isRisk(result.prediction) ? 'badge-danger' : 'badge-success'">
+            {{ isRisk(result.prediction) ? 'Risk Detected' : 'Positive Result' }}
+          </span>
+        </div>
+        <div class="result-meta">
+          <div class="meta-item">
+            <div class="meta-label">Probability</div>
+            <div class="meta-value mono">{{ pct(result.probability) }}</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Confidence</div>
+            <span class="badge" [ngClass]="confidenceBadge(result.confidence)">{{ result.confidence }}</span>
+          </div>
+          <div class="meta-item">
+            <div class="meta-label">Model</div>
+            <div class="meta-value">{{ result.model_used }}</div>
+          </div>
+        </div>
+
+        <!-- Probability bar -->
+        <div class="prob-bar-wrap">
+          <div class="prob-bar" [style.width]="pct(result.probability)"
+               [style.background]="result.probability > 0.6 ? 'var(--accent-red)' : result.probability < 0.4 ? 'var(--accent-green)' : 'var(--accent-orange)'">
+          </div>
+        </div>
+
+        <!-- Feature scores -->
+        <div class="feature-scores">
+          <div class="section-title" style="margin:0 0 12px">Feature Impact</div>
+          <div *ngFor="let entry of featureEntries()" class="feature-row">
+            <div class="feature-name">{{ entry[0].replace('_', ' ') }}</div>
+            <div class="feature-bar-wrap">
+              <div class="feature-bar" [style.width]="pct(entry[1])"></div>
+            </div>
+            <div class="feature-val mono">{{ pct(entry[1]) }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-panel" *ngIf="!result && !loading">
+      <div class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/>
+        </svg>
+        Fill in the form and click Run Prediction to see results
+      </div>
+    </div>
+  </div>
+</div>

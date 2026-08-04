@@ -1,0 +1,117 @@
+<div class="nlp-page">
+  <header class="page-header">
+    <h1 class="page-title">NLP Analysis</h1>
+    <p class="page-subtitle">Sentiment analysis, text classification, and keyword extraction powered by TextBlob</p>
+  </header>
+
+  <div class="nlp-layout">
+    <div class="input-col">
+      <div class="card">
+        <div class="section-title">Text Input</div>
+        <textarea
+          [(ngModel)]="text"
+          placeholder="Paste any text here — a customer review, support ticket, social post, or any other content to analyze..."
+          rows="8">
+        </textarea>
+
+        <div class="examples">
+          <span class="examples-label">Try an example:</span>
+          <div class="example-chips">
+            <button class="chip" *ngFor="let ex of examples; let i = index" (click)="useExample(ex)">
+              Example {{ i + 1 }}
+            </button>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="error-msg">{{ error }}</div>
+
+        <button class="btn btn-primary analyze-btn" (click)="analyze()" [disabled]="loading || !text.trim()">
+          <span *ngIf="loading" class="btn-spinner"></span>
+          {{ loading ? 'Analyzing...' : 'Analyze Text' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="result-col">
+      <div *ngIf="result" class="card result-card">
+        <div class="section-title">Analysis Result</div>
+
+        <div class="result-grid">
+          <div class="result-metric">
+            <div class="metric-label">Sentiment</div>
+            <span class="badge" [ngClass]="sentimentBadge(result.sentiment)">{{ result.sentiment }}</span>
+          </div>
+          <div class="result-metric">
+            <div class="metric-label">Classification</div>
+            <span class="badge" [ngClass]="classificationBadge(result.classification)">{{ result.classification }}</span>
+          </div>
+          <div class="result-metric">
+            <div class="metric-label">Sentiment Score</div>
+            <div class="score-display">
+              <span class="mono score-val" [style.color]="scoreColor(result.sentiment_score)">
+                {{ result.sentiment_score > 0 ? '+' : '' }}{{ result.sentiment_score.toFixed(3) }}
+              </span>
+              <div class="score-bar-wrap">
+                <div class="score-bar" [style.left]="'50%'" [style.width]="(result.sentiment_score * 50) + '%'"
+                     [style.background]="scoreColor(result.sentiment_score)"
+                     [style.marginLeft]="result.sentiment_score < 0 ? (result.sentiment_score * 50) + '%' : '0'">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="result-metric">
+            <div class="metric-label">Subjectivity</div>
+            <div class="score-display">
+              <span class="mono score-val">{{ (result.subjectivity * 100).toFixed(0) }}%</span>
+              <div class="score-bar-wrap">
+                <div class="score-bar" style="left:0;background:var(--accent-purple)" [style.width]="(result.subjectivity * 100) + '%'"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="keywords">
+          <div class="metric-label" style="margin-bottom:10px">Top Keywords</div>
+          <div class="keyword-chips">
+            <span class="keyword-chip" *ngFor="let kw of result.keywords">{{ kw }}</span>
+            <span *ngIf="result.keywords.length === 0" style="color:var(--text-muted);font-size:13px">No keywords extracted</span>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!result" class="card empty-result">
+        <div class="empty-state">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/>
+          </svg>
+          Enter text and click Analyze to see sentiment results
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="card">
+    <div class="section-title">Analysis History</div>
+    <div *ngIf="historyLoading" class="loading"><div class="spinner"></div> Loading...</div>
+    <div *ngIf="!historyLoading && history.length === 0" class="empty-state">No analyses yet</div>
+    <div *ngIf="!historyLoading && history.length > 0" class="history-list">
+      <div class="history-item" *ngFor="let item of history">
+        <div class="history-main">
+          <div class="history-text">{{ item.text.length > 120 ? item.text.slice(0, 120) + '...' : item.text }}</div>
+          <div class="history-meta">
+            <span class="badge" [ngClass]="sentimentBadge(item.sentiment)">{{ item.sentiment }}</span>
+            <span class="badge" [ngClass]="classificationBadge(item.classification)">{{ item.classification }}</span>
+            <span class="mono score" [style.color]="scoreColor(item.sentiment_score)">
+              {{ item.sentiment_score > 0 ? '+' : '' }}{{ item.sentiment_score.toFixed(3) }}
+            </span>
+            <div class="history-keywords">
+              <span class="kw-tag" *ngFor="let kw of item.keywords.slice(0, 4)">{{ kw }}</span>
+            </div>
+            <span class="history-date">{{ formatDate(item.created_at) }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

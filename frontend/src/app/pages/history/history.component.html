@@ -1,0 +1,85 @@
+<div class="history-page">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Prediction History</h1>
+      <p class="page-subtitle">All stored predictions across every ML model</p>
+    </div>
+    <button class="btn btn-secondary" (click)="load()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+      </svg>
+      Refresh
+    </button>
+  </header>
+
+  <!-- Filter bar -->
+  <div class="filter-bar">
+    <button *ngFor="let f of filters" class="filter-btn" [class.active]="filter === f" (click)="filter = f">
+      {{ f }}
+    </button>
+    <span class="record-count">{{ filtered.length }} records</span>
+  </div>
+
+  <div *ngIf="loading" class="loading"><div class="spinner"></div> Loading history...</div>
+
+  <div *ngIf="!loading && filtered.length === 0" class="empty-state">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+      <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+    </svg>
+    No prediction records found
+  </div>
+
+  <div *ngIf="!loading && filtered.length > 0" class="card table-card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Model</th>
+          <th>Prediction</th>
+          <th>Probability</th>
+          <th>Confidence</th>
+          <th>Timestamp</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of filtered">
+          <td class="mono muted">{{ item.id }}</td>
+          <td>
+            <span class="badge" [ngClass]="modelBadge(item.model_type)">
+              {{ modelShort(item.model_type) }}
+            </span>
+          </td>
+          <td>
+            <div class="prediction-cell">
+              <div class="pred-indicator" [class.risk]="isRisk(item.prediction)" [class.safe]="!isRisk(item.prediction)"></div>
+              {{ item.prediction }}
+            </div>
+          </td>
+          <td>
+            <div class="prob-cell">
+              <span class="mono">{{ pct(item.probability) }}</span>
+              <div class="mini-bar-wrap">
+                <div class="mini-bar" [style.width]="pct(item.probability)"
+                     [style.background]="item.probability > 0.6 ? 'var(--accent-red)' : item.probability < 0.4 ? 'var(--accent-green)' : 'var(--accent-orange)'">
+                </div>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge" [ngClass]="confidenceBadge(item.confidence)">{{ item.confidence }}</span></td>
+          <td class="muted date-cell">{{ formatDate(item.created_at) }}</td>
+          <td>
+            <button class="btn btn-danger delete-btn" (click)="delete(item.id)" [disabled]="deletingId === item.id">
+              <span *ngIf="deletingId !== item.id">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/>
+                </svg>
+              </span>
+              <span *ngIf="deletingId === item.id" class="mini-spinner"></span>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

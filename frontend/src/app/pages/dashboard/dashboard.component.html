@@ -1,0 +1,141 @@
+<div class="dashboard">
+  <header class="page-header">
+    <div>
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Real-time ML model analytics and prediction metrics</p>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    Loading analytics...
+  </div>
+
+  <ng-container *ngIf="!loading && summary">
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Predictions</div>
+        <div class="kpi-value mono">{{ summary.total_predictions }}</div>
+        <div class="kpi-sub">{{ summary.predictions_today }} today</div>
+        <div class="kpi-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15">
+            <path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg Model Accuracy</div>
+        <div class="kpi-value mono green">{{ pct(summary.avg_accuracy) }}</div>
+        <div class="kpi-sub">across 4 models</div>
+        <div class="kpi-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">High Risk Alerts</div>
+        <div class="kpi-value mono red">{{ summary.high_risk_count }}</div>
+        <div class="kpi-sub">high confidence risks</div>
+        <div class="kpi-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Models</div>
+        <div class="kpi-value mono blue">{{ summary.models_active }}</div>
+        <div class="kpi-sub">all models online</div>
+        <div class="kpi-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.15">
+            <circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Risk breakdown row -->
+    <div class="risk-row">
+      <div class="risk-item">
+        <div class="risk-label">Churn Risk</div>
+        <div class="risk-bar-wrap"><div class="risk-bar red" [style.width]="pct(summary.churn_risk_pct)"></div></div>
+        <div class="risk-pct">{{ pct(summary.churn_risk_pct) }}</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-label">Loan Approvals</div>
+        <div class="risk-bar-wrap"><div class="risk-bar green" [style.width]="pct(summary.loan_approval_pct)"></div></div>
+        <div class="risk-pct">{{ pct(summary.loan_approval_pct) }}</div>
+      </div>
+      <div class="risk-item">
+        <div class="risk-label">Attrition Risk</div>
+        <div class="risk-bar-wrap"><div class="risk-bar orange" [style.width]="pct(summary.attrition_risk_pct)"></div></div>
+        <div class="risk-pct">{{ pct(summary.attrition_risk_pct) }}</div>
+      </div>
+    </div>
+
+    <!-- Trend chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <span class="section-title" style="margin:0">Prediction Volume — Last 14 Days</span>
+      </div>
+      <div class="chart-wrap" style="height:260px">
+        <canvas baseChart [data]="trendChartData" [options]="trendChartOptions" type="line"></canvas>
+      </div>
+    </div>
+
+    <!-- Accuracy + Feature Importance -->
+    <div class="two-col">
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="section-title" style="margin:0">Model Performance Metrics</span>
+        </div>
+        <div class="chart-wrap" style="height:250px">
+          <canvas baseChart [data]="accuracyChartData" [options]="accuracyChartOptions" type="bar"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="card-header">
+          <span class="section-title" style="margin:0">Feature Importance</span>
+          <div class="tab-pills">
+            <button *ngFor="let m of models" class="tab-pill" [class.active]="selectedModel === m" (click)="filterFeatures(m)">
+              {{ m.split(' ')[0] }}
+            </button>
+          </div>
+        </div>
+        <div class="chart-wrap" style="height:250px">
+          <canvas baseChart [data]="featureChartData" [options]="featureChartOptions" type="bar"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Accuracy table -->
+    <div class="card">
+      <div class="section-title">Model Accuracy Report</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>Accuracy</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1 Score</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of modelAccuracy">
+            <td><strong>{{ m.model }}</strong></td>
+            <td class="mono">{{ fmt(m.accuracy) }}</td>
+            <td class="mono">{{ fmt(m.precision) }}</td>
+            <td class="mono">{{ fmt(m.recall) }}</td>
+            <td class="mono">{{ fmt(m.f1) }}</td>
+            <td><span class="badge badge-success">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </ng-container>
+</div>
